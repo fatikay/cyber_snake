@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
   <title>Cyber Snake — Neon Arcade</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet" />
@@ -16,6 +18,7 @@
       <div class="brand-row">
         <h1>CYBER<span>SNAKE</span></h1>
         <div class="hud-right">
+          <button id="open-settings-btn" class="icon-btn" title="Settings">⚙️</button>
           <button id="mute-btn" class="icon-btn" title="Toggle Sound">🔊</button>
           <div id="coin-pill" class="coin-pill">🪙 <span id="coins">0</span></div>
         </div>
@@ -23,11 +26,11 @@
 
       <div class="scoreboard">
         <div class="score-box">
-          <span class="label">SCORE</span>
+          <span class="label" id="score-label">SCORE</span>
           <span id="score" class="value">0</span>
         </div>
         <div class="score-box">
-          <span class="label">LVL <span id="level">1</span></span>
+          <span class="label" id="mid-label">LVL <span id="level">1</span></span>
           <div class="xp-bar"><div id="xp-fill" class="xp-fill"></div></div>
         </div>
         <div class="score-box">
@@ -46,148 +49,245 @@
     </header>
 
     <!-- Game Board -->
-    <div id="canvas-wrapper" class="canvas-wrapper">
-      <canvas id="gameCanvas" width="400" height="400"></canvas>
-      <div id="vignette" class="vignette"></div>
-      <div id="levelup-banner" class="levelup-banner">LEVEL 2!</div>
+    <main class="play-area">
+      <div id="canvas-wrapper" class="canvas-wrapper neon-border">
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <div id="vignette" class="vignette"></div>
+        <div id="levelup-banner" class="levelup-banner">LEVEL 2!</div>
 
-      <!-- Main Menu -->
-      <div id="menu-overlay" class="overlay">
-        <div class="menu-badge">NEON ARCADE</div>
-        <h2>CYBER <span>SNAKE</span></h2>
+        <!-- Main Menu -->
+        <div id="menu-overlay" class="overlay">
+          <div class="menu-badge">NEON ARCADE</div>
+          <h2>CYBER <span>SNAKE</span></h2>
 
-        <div id="daily-card" class="daily-card">
-          <div id="mission-text" class="mission-text">🎯 Mission: Eat 15 nodes in 1 run (+40🪙)</div>
-          <div class="streak-row">
-            <span id="streak-label">🔥 Streak: Day 1</span>
-            <button id="daily-claim-btn" class="btn-mini">Claim +20🪙</button>
+          <div class="mode-selector">
+            <button class="mode-btn active" data-mode="survival">SURVIVAL</button>
+            <button class="mode-btn" data-mode="classic">CLASSIC</button>
+            <button class="mode-btn" data-mode="time">60s RUSH</button>
+            <button class="mode-btn" data-mode="zen">ZEN</button>
+          </div>
+
+          <div id="daily-card" class="daily-card">
+            <div class="streak-row">
+              <span id="streak-label">🔥 Day 0/7</span>
+              <button id="daily-claim-btn" class="btn-mini">Claim +20🪙</button>
+            </div>
+            <div class="streak-row" style="margin-top:6px;">
+              <span id="mission-summary">🎯 0/3 Missions Done</span>
+              <button id="open-goals-btn" class="btn-mini">GOALS & STATS</button>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="play-btn" class="btn btn-full">▶ PLAY NOW</button>
+            <div class="btn-row">
+              <button id="open-shop-btn" class="btn btn-secondary">🛒 SHOP / SKINS</button>
+              <button id="chest-btn" class="btn btn-ad-full chest-pulse">🎬 FREE COINS</button>
+            </div>
+            <small id="chest-meta" class="chest-meta">Random 15–80🪙 • 3/3 left today</small>
           </div>
         </div>
 
-        <div class="menu-actions">
-          <button id="play-btn" class="btn btn-full">▶ PLAY NOW</button>
-          <div class="btn-row">
-            <button id="open-shop-btn" class="btn btn-secondary">🛒 SHOP / SKINS</button>
-            <button id="chest-btn" class="btn btn-ad-full chest-pulse">🎬 FREE COINS</button>
+        <!-- Onboarding Tutorial -->
+        <div id="tutorial-overlay" class="overlay hidden">
+          <div class="menu-badge">QUICK GUIDE</div>
+          <h3>HOW TO PLAY</h3>
+          <div class="shop-list" style="max-height:190px;">
+            <div class="shop-item"><div><strong>🎮 Controls</strong><small>Swipe on board, use D-pad, or Arrow/WASD keys.</small></div></div>
+            <div class="shop-item"><div><strong>🍓 Food & Combos</strong><small>Chain eats within 3s for up to x4 combo points.</small></div></div>
+            <div class="shop-item"><div><strong>🧱 Barriers & Boss</strong><small>Avoid amber Tetris blocks (temporary) & red Boss Sweeps.</small></div></div>
+            <div class="shop-item"><div><strong>⚡ Power-Ups</strong><small>Tap Shield, Slow-Mo, Magnet, or 2x Score slots anytime.</small></div></div>
           </div>
-          <small id="chest-meta" class="chest-meta">Random 15–80🪙 • 3/3 left today</small>
+          <button id="tutorial-done-btn" class="btn btn-full" style="max-width:280px;">GOT IT — PLAY!</button>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-overlay" class="overlay hidden">
+          <h3>⚙️ SETTINGS</h3>
+          <div class="shop-panel" style="max-height:260px;">
+            <div class="shop-item">
+              <div><strong>SFX Volume</strong><small id="sfx-val">80%</small></div>
+              <input id="sfx-slider" type="range" min="0" max="100" value="80" class="slider" />
+            </div>
+            <div class="shop-item">
+              <div><strong>Ambient Music</strong><small id="music-val">40%</small></div>
+              <input id="music-slider" type="range" min="0" max="100" value="40" class="slider" />
+            </div>
+            <div class="shop-item">
+              <div><strong>D-Pad Size</strong><small>Touch button scale</small></div>
+              <select id="dpad-size-select" class="select-input">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+              </select>
+            </div>
+            <div class="shop-item">
+              <div><strong>Swipe Sensitivity</strong><small>Lower = faster trigger</small></div>
+              <select id="swipe-select" class="select-input">
+                <option value="28">Low</option>
+                <option value="18" selected>Medium</option>
+                <option value="11">High</option>
+              </select>
+            </div>
+            <div class="shop-item">
+              <div><strong>Vibration (Android)</strong><small>Haptic buzz on crash</small></div>
+              <button id="vib-toggle-btn" class="btn-mini">ON</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>Tutorial</strong><small>Replay quick guide</small></div>
+              <button id="replay-tut-btn" class="btn-mini">VIEW</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>Reset Progress</strong><small>Clears scores, coins & skins</small></div>
+              <button id="reset-data-btn" class="btn-mini btn-danger">RESET</button>
+            </div>
+          </div>
+          <small class="chest-meta">No personal data is collected. Progress is stored locally on your device.</small>
+          <button id="close-settings-btn" class="btn btn-secondary">BACK</button>
+        </div>
+
+        <!-- Goals Modal (Missions, 7-Day Calendar, Achievements, Stats, Top 5) -->
+        <div id="goals-overlay" class="overlay hidden">
+          <h3>🎯 GOALS & STATS</h3>
+          <div class="shop-tabs goals-tabs">
+            <button class="goal-tab-btn active" data-gtab="missions">TASKS</button>
+            <button class="goal-tab-btn" data-gtab="calendar">7-DAY</button>
+            <button class="goal-tab-btn" data-gtab="ach">BADGES</button>
+            <button class="goal-tab-btn" data-gtab="stats">STATS</button>
+            <button class="goal-tab-btn" data-gtab="board">TOP 5</button>
+          </div>
+
+          <div id="gtab-missions" class="shop-panel"></div>
+          <div id="gtab-calendar" class="shop-panel hidden"></div>
+          <div id="gtab-ach" class="shop-panel hidden"></div>
+          <div id="gtab-stats" class="shop-panel hidden"></div>
+          <div id="gtab-board" class="shop-panel hidden"></div>
+
+          <button id="close-goals-btn" class="btn btn-secondary">BACK</button>
+        </div>
+
+        <!-- Pre-Run Loadout Sheet -->
+        <div id="loadout-overlay" class="overlay hidden">
+          <h3 id="loadout-title">🛡️ SHIELD</h3>
+          <p id="loadout-desc" class="loadout-desc">Pass through walls, barriers & tail (10s)</p>
+          <div class="menu-actions">
+            <button id="loadout-use-btn" class="btn btn-full">USE 1 CHARGE (0 owned)</button>
+            <button id="loadout-ad-btn" class="btn btn-ad-full btn-full">🎬 WATCH AD (+1 CHARGE)</button>
+            <button id="loadout-buy-btn" class="btn btn-secondary btn-full">BUY 1 FOR 🪙 40</button>
+            <button id="loadout-close-btn" class="btn btn-secondary btn-full">CLOSE</button>
+          </div>
+        </div>
+
+        <!-- Shop / Skins / Boosts / Upgrades -->
+        <div id="shop-overlay" class="overlay hidden">
+          <h3>🛒 CYBER SHOP</h3>
+          <div class="shop-tabs shop-tabs-4">
+            <button class="tab-btn active" data-tab="skins">SKINS</button>
+            <button class="tab-btn" data-tab="boosts">CHARGES</button>
+            <button class="tab-btn" data-tab="upgrades">UPGRADES</button>
+            <button class="tab-btn" data-tab="ads">ADS</button>
+          </div>
+
+          <div id="tab-skins" class="shop-panel">
+            <div id="skins-list" class="shop-list"></div>
+          </div>
+
+          <div id="tab-boosts" class="shop-panel hidden">
+            <div class="shop-item">
+              <div><strong>🛡️ Shield Charge</strong><small>Pass walls, barriers & tail (10s)</small></div>
+              <button class="btn-mini" data-buy-charge="shield" data-cost="40">🪙 40</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>🐢 Slow-Mo Charge</strong><small>Slow game speed (8s)</small></div>
+              <button class="btn-mini" data-buy-charge="slow" data-cost="30">🪙 30</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>🧲 Magnet Charge</strong><small>Pulls spawned coins toward you</small></div>
+              <button class="btn-mini" data-buy-charge="magnet" data-cost="35">🪙 35</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>✨ 2x Score Charge</strong><small>Double points (12s)</small></div>
+              <button class="btn-mini" data-buy-charge="double" data-cost="35">🪙 35</button>
+            </div>
+          </div>
+
+          <div id="tab-upgrades" class="shop-panel hidden">
+            <div id="upgrades-list" class="shop-list"></div>
+          </div>
+
+          <div id="tab-ads" class="shop-panel hidden">
+            <div class="shop-item">
+              <div><strong>🪙 2x Coin Boost</strong><small>Doubles ALL run, golden & magnet coins for 10 min</small></div>
+              <button id="ad-coin-boost-btn" class="btn-mini btn-ad">🎬 WATCH AD</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>🛡️ Free Shield</strong><small>+1 Shield charge</small></div>
+              <button class="btn-mini btn-ad" data-ad-charge="shield">🎬 WATCH AD</button>
+            </div>
+            <div class="shop-item">
+              <div><strong>🧲 Free Magnet</strong><small>+1 Magnet charge</small></div>
+              <button class="btn-mini btn-ad" data-ad-charge="magnet">🎬 WATCH AD</button>
+            </div>
+          </div>
+
+          <button id="close-shop-btn" class="btn btn-secondary">BACK</button>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="overlay hidden">
+          <h2>PAUSED</h2>
+          <div class="menu-actions">
+            <button id="resume-btn" class="btn btn-full">RESUME</button>
+            <button id="pause-shop-btn" class="btn btn-secondary btn-full">🛒 SHOP / CHARGES</button>
+            <button id="home-btn" class="btn btn-secondary btn-full">MAIN MENU</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameover-overlay" class="overlay hidden">
+          <h2 id="gameover-title">SYSTEM CRASH</h2>
+          <div id="gameover-score-big" class="hero-score">0</div>
+          <p id="gameover-subtitle"><span class="rank-badge">Rookie Runner</span><br>Earned +0🪙</p>
+          <div class="menu-actions">
+            <button id="revive-ad-btn" class="btn btn-ad-full btn-full pulse-soft">
+              🎬 REVIVE (KEEP <span id="revive-score">0</span>) • <span id="revive-timer">5</span>s
+            </button>
+            <button id="double-coins-btn" class="btn btn-secondary btn-full">
+              🎬 DOUBLE COINS (<span id="base-coin-amt">0</span>🪙 → <span id="double-coin-amt">0</span>🪙)
+            </button>
+            <div class="btn-row">
+              <button id="retry-btn" class="btn">PLAY AGAIN</button>
+              <button id="gameover-home-btn" class="btn btn-secondary">SKIP / MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated Rewarded Ad Overlay -->
+        <div id="ad-overlay" class="overlay hidden">
+          <div class="menu-badge">SPONSOR AD</div>
+          <h3>Unlocking Reward...</h3>
+          <div class="ad-progress"><div id="ad-bar" class="ad-bar"></div></div>
+          <small>Done in <span id="ad-timer">3</span>s</small>
         </div>
       </div>
 
-      <!-- Pre-Run Loadout Sheet -->
-      <div id="loadout-overlay" class="overlay hidden">
-        <h3 id="loadout-title">🛡️ SHIELD</h3>
-        <p id="loadout-desc" class="loadout-desc">Pass through walls, barriers & tail (10s)</p>
-        <div class="menu-actions">
-          <button id="loadout-use-btn" class="btn btn-full">USE 1 CHARGE (0 owned)</button>
-          <button id="loadout-ad-btn" class="btn btn-ad-full btn-full">🎬 WATCH AD (+1 CHARGE)</button>
-          <button id="loadout-buy-btn" class="btn btn-secondary btn-full">BUY 1 FOR 🪙 40</button>
-          <button id="loadout-close-btn" class="btn btn-secondary btn-full">CLOSE</button>
+      <!-- Controls + Mobile D-Pad -->
+      <div id="controls-zone" class="controls-zone">
+        <div id="ingame-controls" class="controls-bar hidden-ui">
+          <button id="pause-btn" class="btn btn-secondary">PAUSE</button>
+          <button id="ingame-shop-btn" class="btn btn-secondary">⚡ POWER-UPS</button>
+        </div>
+
+        <div id="d-pad" class="d-pad dpad-medium hidden-ui" aria-label="Touch Controls">
+          <button class="d-btn" data-dir="UP">▲</button>
+          <div class="d-middle">
+            <button class="d-btn" data-dir="LEFT">◀</button>
+            <button class="d-btn" data-dir="RIGHT">▶</button>
+          </div>
+          <button class="d-btn" data-dir="DOWN">▼</button>
         </div>
       </div>
-
-      <!-- Shop / Skins / Boosts -->
-      <div id="shop-overlay" class="overlay hidden">
-        <h3>🛒 CYBER SHOP</h3>
-        <div class="shop-tabs">
-          <button class="tab-btn active" data-tab="skins">SKINS</button>
-          <button class="tab-btn" data-tab="boosts">CHARGES</button>
-          <button class="tab-btn" data-tab="ads">ADS</button>
-        </div>
-
-        <div id="tab-skins" class="shop-panel">
-          <div id="skins-list" class="shop-list"></div>
-        </div>
-
-        <div id="tab-boosts" class="shop-panel hidden">
-          <div class="shop-item">
-            <div><strong>🛡️ Shield Charge</strong><small>Pass walls, barriers & tail (10s)</small></div>
-            <button class="btn-mini" data-buy-charge="shield" data-cost="40">🪙 40</button>
-          </div>
-          <div class="shop-item">
-            <div><strong>🐢 Slow-Mo Charge</strong><small>Cut speed in half (8s)</small></div>
-            <button class="btn-mini" data-buy-charge="slow" data-cost="30">🪙 30</button>
-          </div>
-          <div class="shop-item">
-            <div><strong>🧲 Magnet Charge</strong><small>Auto-pull bonus coins (10s)</small></div>
-            <button class="btn-mini" data-buy-charge="magnet" data-cost="35">🪙 35</button>
-          </div>
-          <div class="shop-item">
-            <div><strong>✨ 2x Score Charge</strong><small>Double points per node (12s)</small></div>
-            <button class="btn-mini" data-buy-charge="double" data-cost="35">🪙 35</button>
-          </div>
-        </div>
-
-        <div id="tab-ads" class="shop-panel hidden">
-          <div class="shop-item">
-            <div><strong>🪙 2x Coin Boost</strong><small>Active for next 10 mins</small></div>
-            <button id="ad-coin-boost-btn" class="btn-mini btn-ad">🎬 WATCH AD</button>
-          </div>
-          <div class="shop-item">
-            <div><strong>🛡️ Free Shield</strong><small>+1 Shield charge</small></div>
-            <button class="btn-mini btn-ad" data-ad-charge="shield">🎬 WATCH AD</button>
-          </div>
-          <div class="shop-item">
-            <div><strong>🧲 Free Magnet</strong><small>+1 Magnet charge</small></div>
-            <button class="btn-mini btn-ad" data-ad-charge="magnet">🎬 WATCH AD</button>
-          </div>
-        </div>
-
-        <button id="close-shop-btn" class="btn btn-secondary">BACK</button>
-      </div>
-
-      <!-- Pause Overlay -->
-      <div id="pause-overlay" class="overlay hidden">
-        <h2>PAUSED</h2>
-        <div class="menu-actions">
-          <button id="resume-btn" class="btn btn-full">RESUME</button>
-          <button id="pause-shop-btn" class="btn btn-secondary btn-full">🛒 SHOP / CHARGES</button>
-          <button id="home-btn" class="btn btn-secondary btn-full">MAIN MENU</button>
-        </div>
-      </div>
-
-      <!-- Game Over Overlay -->
-      <div id="gameover-overlay" class="overlay hidden">
-        <h2 id="gameover-title">SYSTEM CRASH</h2>
-        <p id="gameover-subtitle">Score: 0 • Earned +0🪙</p>
-        <div class="menu-actions">
-          <button id="revive-ad-btn" class="btn btn-ad-full btn-full pulse-soft">
-            🎬 REVIVE (KEEP <span id="revive-score">0</span>) • <span id="revive-timer">5</span>s
-          </button>
-          <button id="double-coins-btn" class="btn btn-secondary btn-full">
-            🎬 DOUBLE COINS (<span id="base-coin-amt">0</span>🪙 → <span id="double-coin-amt">0</span>🪙)
-          </button>
-          <div class="btn-row">
-            <button id="retry-btn" class="btn">PLAY AGAIN</button>
-            <button id="gameover-home-btn" class="btn btn-secondary">SKIP / MENU</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Simulated Rewarded Ad Overlay (Swap in JS for CrazyGames/GD SDK) -->
-      <div id="ad-overlay" class="overlay hidden">
-        <div class="menu-badge">SPONSOR AD</div>
-        <h3>Unlocking Reward...</h3>
-        <div class="ad-progress"><div id="ad-bar" class="ad-bar"></div></div>
-        <small>Done in <span id="ad-timer">3</span>s</small>
-      </div>
-    </div>
-
-    <!-- In-Game Controls (Hidden on Main Menu) -->
-    <div id="ingame-controls" class="controls-bar hidden-ui">
-      <button id="pause-btn" class="btn btn-secondary">PAUSE</button>
-      <button id="ingame-shop-btn" class="btn btn-secondary">⚡ POWER-UPS</button>
-    </div>
-
-    <!-- Mobile Thumb D-Pad (Hidden on Main Menu) -->
-    <div id="d-pad" class="d-pad hidden-ui" aria-label="Touch Controls">
-      <button class="d-btn" data-dir="UP">▲</button>
-      <div class="d-middle">
-        <button class="d-btn" data-dir="LEFT">◀</button>
-        <button class="d-btn" data-dir="RIGHT">▶</button>
-      </div>
-      <button class="d-btn" data-dir="DOWN">▼</button>
-    </div>
+    </main>
   </div>
 
   <script src="script.js"></script>
