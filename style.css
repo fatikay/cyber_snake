@@ -127,6 +127,15 @@ h1, h2, h3, .label, .menu-badge, .btn, .hero-score {
   color: var(--gold);
   transition: transform 0.15s ease;
 }
+.coin-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 700px) {
+  .canvas-wrapper { max-width: min(100%, 56dvh); }
+  .d-pad { display: flex; }
+}
 .coin-pill.bump { transform: scale(1.2); }
 
 .scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }

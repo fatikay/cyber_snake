@@ -1,5 +1,5 @@
-const CACHE = "cyber-snake-v2.1";
-const ASSETS = ["./", "./index.html", "./style.css", "./script.js", "./manifest.json", "./icon.svg"];
+const CACHE = "cyber-snake-v2.2";
+const ASSETS = ["./", "./index.html", "./style.css", "./script.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
