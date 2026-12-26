@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cyber Snake — Neon Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-container">
+    <!-- Top HUD -->
+    <header class="header">
+      <div class="brand-row">
+        <h1>CYBER<span>SNAKE</span></h1>
+        <div class="hud-right">
+          <button id="mute-btn" class="icon-btn" title="Toggle Sound">🔊</button>
+          <div id="coin-pill" class="coin-pill">🪙 <span id="coins">0</span></div>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-box">
+          <span class="label">SCORE</span>
+          <span id="score" class="value">0</span>
+        </div>
+        <div class="score-box">
+          <span class="label">LVL <span id="level">1</span></span>
+          <div class="xp-bar"><div id="xp-fill" class="xp-fill"></div></div>
+        </div>
+        <div class="score-box">
+          <span class="label">🏆 BEST</span>
+          <span id="high-score" class="value">0</span>
+        </div>
+      </div>
+
+      <!-- Power-Up Loadout / Active Slots -->
+      <div class="buff-bar">
+        <button id="slot-shield" class="buff-slot" data-slot="shield">🛡️ <span>x0</span></button>
+        <button id="slot-slow" class="buff-slot" data-slot="slow">🐢 <span>x0</span></button>
+        <button id="slot-magnet" class="buff-slot" data-slot="magnet">🧲 <span>x0</span></button>
+        <button id="slot-double" class="buff-slot" data-slot="double">✨ <span>x0</span></button>
+      </div>
+    </header>
+
+    <!-- Game Board -->
+    <div id="canvas-wrapper" class="canvas-wrapper">
+      <canvas id="gameCanvas" width="400" height="400"></canvas>
+      <div id="vignette" class="vignette"></div>
+      <div id="levelup-banner" class="levelup-banner">LEVEL 2!</div>
+
+      <!-- Main Menu -->
+      <div id="menu-overlay" class="overlay">
+        <div class="menu-badge">NEON ARCADE</div>
+        <h2>CYBER <span>SNAKE</span></h2>
+
+        <div id="daily-card" class="daily-card">
+          <div id="mission-text" class="mission-text">🎯 Mission: Eat 15 nodes in 1 run (+40🪙)</div>
+          <div class="streak-row">
+            <span id="streak-label">🔥 Streak: Day 1</span>
+            <button id="daily-claim-btn" class="btn-mini">Claim +20🪙</button>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="play-btn" class="btn btn-full">▶ PLAY NOW</button>
+          <div class="btn-row">
+            <button id="open-shop-btn" class="btn btn-secondary">🛒 SHOP / SKINS</button>
+            <button id="chest-btn" class="btn btn-ad-full chest-pulse">🎬 FREE COINS</button>
+          </div>
+          <small id="chest-meta" class="chest-meta">Random 15–80🪙 • 3/3 left today</small>
+        </div>
+      </div>
+
+      <!-- Pre-Run Loadout Sheet -->
+      <div id="loadout-overlay" class="overlay hidden">
+        <h3 id="loadout-title">🛡️ SHIELD</h3>
+        <p id="loadout-desc" class="loadout-desc">Pass through walls, barriers & tail (10s)</p>
+        <div class="menu-actions">
+          <button id="loadout-use-btn" class="btn btn-full">USE 1 CHARGE (0 owned)</button>
+          <button id="loadout-ad-btn" class="btn btn-ad-full btn-full">🎬 WATCH AD (+1 CHARGE)</button>
+          <button id="loadout-buy-btn" class="btn btn-secondary btn-full">BUY 1 FOR 🪙 40</button>
+          <button id="loadout-close-btn" class="btn btn-secondary btn-full">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Shop / Skins / Boosts -->
+      <div id="shop-overlay" class="overlay hidden">
+        <h3>🛒 CYBER SHOP</h3>
+        <div class="shop-tabs">
+          <button class="tab-btn active" data-tab="skins">SKINS</button>
+          <button class="tab-btn" data-tab="boosts">CHARGES</button>
+          <button class="tab-btn" data-tab="ads">ADS</button>
+        </div>
+
+        <div id="tab-skins" class="shop-panel">
+          <div id="skins-list" class="shop-list"></div>
+        </div>
+
+        <div id="tab-boosts" class="shop-panel hidden">
+          <div class="shop-item">
+            <div><strong>🛡️ Shield Charge</strong><small>Pass walls, barriers & tail (10s)</small></div>
+            <button class="btn-mini" data-buy-charge="shield" data-cost="40">🪙 40</button>
+          </div>
+          <div class="shop-item">
+            <div><strong>🐢 Slow-Mo Charge</strong><small>Cut speed in half (8s)</small></div>
+            <button class="btn-mini" data-buy-charge="slow" data-cost="30">🪙 30</button>
+          </div>
+          <div class="shop-item">
+            <div><strong>🧲 Magnet Charge</strong><small>Auto-pull bonus coins (10s)</small></div>
+            <button class="btn-mini" data-buy-charge="magnet" data-cost="35">🪙 35</button>
+          </div>
+          <div class="shop-item">
+            <div><strong>✨ 2x Score Charge</strong><small>Double points per node (12s)</small></div>
+            <button class="btn-mini" data-buy-charge="double" data-cost="35">🪙 35</button>
+          </div>
+        </div>
+
+        <div id="tab-ads" class="shop-panel hidden">
+          <div class="shop-item">
+            <div><strong>🪙 2x Coin Boost</strong><small>Active for next 10 mins</small></div>
+            <button id="ad-coin-boost-btn" class="btn-mini btn-ad">🎬 WATCH AD</button>
+          </div>
+          <div class="shop-item">
+            <div><strong>🛡️ Free Shield</strong><small>+1 Shield charge</small></div>
+            <button class="btn-mini btn-ad" data-ad-charge="shield">🎬 WATCH AD</button>
+          </div>
+          <div class="shop-item">
+            <div><strong>🧲 Free Magnet</strong><small>+1 Magnet charge</small></div>
+            <button class="btn-mini btn-ad" data-ad-charge="magnet">🎬 WATCH AD</button>
+          </div>
+        </div>
+
+        <button id="close-shop-btn" class="btn btn-secondary">BACK</button>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <h2>PAUSED</h2>
+        <div class="menu-actions">
+          <button id="resume-btn" class="btn btn-full">RESUME</button>
+          <button id="pause-shop-btn" class="btn btn-secondary btn-full">🛒 SHOP / CHARGES</button>
+          <button id="home-btn" class="btn btn-secondary btn-full">MAIN MENU</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <h2 id="gameover-title">SYSTEM CRASH</h2>
+        <p id="gameover-subtitle">Score: 0 • Earned +0🪙</p>
+        <div class="menu-actions">
+          <button id="revive-ad-btn" class="btn btn-ad-full btn-full pulse-soft">
+            🎬 REVIVE (KEEP <span id="revive-score">0</span>) • <span id="revive-timer">5</span>s
+          </button>
+          <button id="double-coins-btn" class="btn btn-secondary btn-full">
+            🎬 DOUBLE COINS (<span id="base-coin-amt">0</span>🪙 → <span id="double-coin-amt">0</span>🪙)
+          </button>
+          <div class="btn-row">
+            <button id="retry-btn" class="btn">PLAY AGAIN</button>
+            <button id="gameover-home-btn" class="btn btn-secondary">SKIP / MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulated Rewarded Ad Overlay (Swap in JS for CrazyGames/GD SDK) -->
+      <div id="ad-overlay" class="overlay hidden">
+        <div class="menu-badge">SPONSOR AD</div>
+        <h3>Unlocking Reward...</h3>
+        <div class="ad-progress"><div id="ad-bar" class="ad-bar"></div></div>
+        <small>Done in <span id="ad-timer">3</span>s</small>
+      </div>
+    </div>
+
+    <!-- In-Game Controls (Hidden on Main Menu) -->
+    <div id="ingame-controls" class="controls-bar hidden-ui">
+      <button id="pause-btn" class="btn btn-secondary">PAUSE</button>
+      <button id="ingame-shop-btn" class="btn btn-secondary">⚡ POWER-UPS</button>
+    </div>
+
+    <!-- Mobile Thumb D-Pad (Hidden on Main Menu) -->
+    <div id="d-pad" class="d-pad hidden-ui" aria-label="Touch Controls">
+      <button class="d-btn" data-dir="UP">▲</button>
+      <div class="d-middle">
+        <button class="d-btn" data-dir="LEFT">◀</button>
+        <button class="d-btn" data-dir="RIGHT">▶</button>
+      </div>
+      <button class="d-btn" data-dir="DOWN">▼</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
